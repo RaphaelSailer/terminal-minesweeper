@@ -45,6 +45,9 @@ You need Python 3.10 or newer and Git. There are no packages to install to play.
   python3 --version
   ```
 
+If it is older than 3.10, install a newer version from [python.org](https://www.python.org/downloads/), then open a new terminal.
+
+
 2. Clone the repo:
 
   ```bash
