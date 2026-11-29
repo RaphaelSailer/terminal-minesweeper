@@ -1,16 +1,3 @@
-"""
-Chunked List of Milestones to do
-1. Create build plan and function stubs ✅
-2. Define cells, the game environment, and a move ✅
-3. Compute the cell's neighbors that are mines ✅
-4. Create the screen with mine count, flags, and colors ✅
-5. Randomize mines and create tests ✅
-6. Read a move and reveal a cell ✅
-7. Win and Loss ✅
-8. Flood Fill ✅ im done :D
-END OF MVP
-"""
-
 import random
 from functools import reduce
 from typing import NamedTuple
@@ -127,7 +114,7 @@ def flood_fill(start: Cell, mines: frozenset[Cell], blocked: frozenset[Cell]) ->
 
 def reveal(game: Game, cell: Cell) -> Game:
     """Reveals a cell.
-    If it is the first reveal, places mines first.
+    If it is the first reveal, places mines after.
     If it is a mine, game over."""
     if game.mines == frozenset():
         game = game._replace(mines=place_mines(cell))
