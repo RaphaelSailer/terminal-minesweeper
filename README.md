@@ -133,7 +133,7 @@ Completed:
 
 Coming next:
 
-- [ ] First reveal is never a mine
+- [x] First reveal is never a mine
 - [ ] Difficulty levels (board size and mine count)
 - [ ] Play-again prompt
 - [ ] Mines-left counter
