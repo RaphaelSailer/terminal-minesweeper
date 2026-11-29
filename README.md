@@ -1,7 +1,7 @@
 # Terminal Minesweeper
 
 A Minesweeper game you play in the terminal, written in Python.
-Built as my CS 193 final project.
+Built for my CS 193 final project.
 
 ## The Problem
 
@@ -27,8 +27,8 @@ Version 1.0 (MVP) will:
 ## Tech Stack
 
 - **Language:** Python 3
-- **Libraries:** only `random` for mine placement
-- **Data storage:** none; the game state lives in memory as two 2D lists
+- **Libraries:** `random` for mine placement, `reduce` for recursion, and `NamedTuple` from `typing` for classes
+- **Data storage:** none; the game state lives in memory as a NamedTuple using frozensets
   (the real board and what the player can see)
 - **External tools:** Lucidchart (system diagram)
 
