@@ -13,7 +13,7 @@ I enjoy playing Minesweeper, but I want to play offline and understand the math 
 
 The game runs in a loop: it prints the board, reads your move, checks that the move is valid, and updates the game. The loop ends when you win or lose.
 
- - Hides 10 mines at random on a 9x9 board
+ - Places 10 random mines on a 9x9 board after your first reveal, so the first cell and its neighbors are never mines
  - Takes a `mode row col` input;
    - `mode` is either `f` (flag) or `r` (reveal)
    - Rejects invalid moves with an error message
@@ -130,10 +130,10 @@ Completed:
 - [x] Detect wins and losses
 - [x] Open empty areas with flood fill
 - [x] Write tests for the game logic
+- [x] First reveal is never a mine
 
 Coming next:
 
-- [x] First reveal is never a mine
 - [ ] Difficulty levels (board size and mine count)
 - [ ] Play-again prompt
 - [ ] Mines-left counter
