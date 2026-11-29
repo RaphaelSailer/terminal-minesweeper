@@ -2,13 +2,13 @@
 Chunked List of Milestones to do
 1. Create build plan and function stubs ✅
 2. Define cells, the game environment, and a move ✅
-3. Compute the cells neighbors that are mines ✅
+3. Compute the cell's neighbors that are mines ✅
 4. Create the screen with mine count, flags, and colors ✅
 5. Randomize mines and create tests ✅
 6. Read a move and reveal a cell ✅
 7. Win and Loss ✅
 8. Flood Fill ✅ im done :D
-END OF MVP 
+END OF MVP
 """
 
 import random
@@ -48,7 +48,7 @@ def all_cells() -> list[Cell]:
 
 
 def is_on_board(cell: Cell) -> bool:
-    """Returns T/F if a given cell is on the ROWxCOL board"""
+    """Returns T/F if a given cell is on the ROWxCOLS board."""
     row, col = cell
     return 0 <= row < ROWS and 0 <= col < COLS
 
@@ -56,7 +56,7 @@ def is_on_board(cell: Cell) -> bool:
 def neighbors(cell: Cell) -> list[Cell]:
     """Returns all cells touching this one, includes diagonals.
 
-    Only cells on board included: 
+    Only cells on board included:
     corner = 3, side = 5, others = 8.
     """
 
@@ -64,10 +64,10 @@ def neighbors(cell: Cell) -> list[Cell]:
     results = []
 
     # Try every offset (-1, 0, 1) in col/row direction
-    for dr in (-1, 0 , 1):  # dr = move in row
+    for dr in (-1, 0, 1):  # dr = move in row
         for dc in (-1, 0, 1):  # dc = move in col
             if (dr, dc) != (0, 0):  # Skips the cell itself
-                # Adds the dr/dc to the actual row/col of the cell 
+                # Adds the dr/dc to the actual row/col of the cell
                 # to find the actual coords within the board
                 n = (row + dr, col + dc)
                 if is_on_board(n):  # Drops cells past edge of the board
@@ -88,22 +88,22 @@ def new_game() -> Game:
 
 def flood_fill(start: Cell, mines: frozenset[Cell], blocked: frozenset[Cell]) -> frozenset[Cell]:
     """
-    Returns ever cell that opens when player reveals `start`
-    
-    Cells > 0 mine neighbors only reveal themselves
-    
+    Returns every cell that opens when player reveals `start`.
+
+    Cells with > 0 mine neighbors only reveal themselves.
+
     Cells with 0 mine neighbors also open all their neighbors,
-    and any of those that are 0 keep spreading recursively
-    
-    Cells that are flagged (in `blocked) are never opened 
+    and any of those that are 0 keep spreading recursively.
+
+    Cells that are flagged (in `blocked`) are never opened .
     """
-    
-    def visit_cells(opened: frozenset[Cell], cell:Cell) -> frozenset[Cell]:
+
+    def visit_cells(opened: frozenset[Cell], cell: Cell) -> frozenset[Cell]:
         # Ignores cells that have already been opened or are flagged
         if cell in opened or cell in blocked:
             return opened
-        
-        # Every neighbor cell except flagged ones are revealed
+
+        # Opens this cell
         opened = opened | {cell}
 
         # Opens, but does not recurse, cells with adjacent mines
@@ -114,38 +114,38 @@ def flood_fill(start: Cell, mines: frozenset[Cell], blocked: frozenset[Cell]) ->
         # reduce function applies visit_cells recursively
         return reduce(visit_cells, neighbors(cell), opened)
 
-    # Starts the function with `start` (the revealed cell),  and an empty `opened` frozenset
+    # Starts the function with `start` (the revealed cell), and an empty `opened` frozenset
     return visit_cells(frozenset(), start)
 
 
 def reveal(game: Game, cell: Cell) -> Game:
-    """Reveals a cell. If it is the mine, game over."""
+    """Reveals a cell. If it is a mine, game over."""
     if cell in game.mines:
         return game._replace(exploded=cell)
-    
+
     opened = flood_fill(cell, game.mines, blocked=game.flagged)
     return game._replace(revealed=game.revealed | opened)
 
 
 def toggle_flag(game: Game, cell: Cell) -> Game:
-    """Toggles the flag on a cell"""
+    """Toggles the flag on a cell."""
     return game._replace(flagged=game.flagged ^ {cell})
 
 
 def apply_move(game: Game, move: Move) -> Game:
-    """Toggles a cell's flag, or reveals that cell"""
+    """Toggles a cell's flag, or reveals that cell."""
     if move.action == "flag":
         return toggle_flag(game, move.cell)
     return reveal(game, move.cell)
 
 
 def is_lost(game: Game) -> bool:
-    """Checks if a mine has been revealed"""
+    """Checks if a mine has been revealed."""
     return game.exploded is not None
 
 
 def is_won(game: Game) -> bool:
-    """Checks if all safe cells have been revealed"""
+    """Checks if all safe cells have been revealed."""
     total_safe_cells = ROWS * COLS - MINE_COUNT
     return not is_lost(game) and len(game.revealed) == total_safe_cells
 
@@ -157,7 +157,7 @@ ACTIONS = {"r": "reveal", "reveal": "reveal", "f": "flag", "flag": "flag"}
 
 
 def parse_move(text: str) -> Move | str:
-    """Turns the input text 'r 4 6' into a Move, or returns an error"""
+    """Turns the input text 'r 4 6' into a Move, or returns an error."""
     parts = text.lower().split()
 
     if len(parts) != 3:
@@ -177,16 +177,16 @@ def parse_move(text: str) -> Move | str:
 
 
 def check_move(game: Game, move: Move) -> str | None:
-    """Return an error message if the move is not allowed right now."""
+    """Return an error message if the move is not allowed, otherwise returns None."""
     if move.cell in game.revealed:
         return "That cell is already revealed."
     if move.action == "reveal" and move.cell in game.flagged:
         return "That cell is flagged. Unflag it first with: f row col"
     return None
-    
+
 
 def read_move(game: Game, text: str) -> Move | str:
-    """Parses and validates the player's move. Returns move or error."""
+    """Parses and validates the player's move. Returns the move or an error."""
     move = parse_move(text)
     if isinstance(move, str):
         return move
@@ -222,7 +222,7 @@ def cell_symbol(game: Game, cell: Cell, show_mines: bool) -> str:
     Priority Order: exploded mine, mine if show_mines, flagged,
     hidden cell, adjacent mine count for revealed cell.
     """
-    if cell == game.exploded: 
+    if cell == game.exploded:
         return paint("*", BOLD, WHITE_ON_RED)
     if show_mines and cell in game.mines:
         return paint("*", BOLD, RED)
@@ -237,42 +237,45 @@ def cell_symbol(game: Game, cell: Cell, show_mines: bool) -> str:
     else:
         return paint(str(count), BOLD, NUMBER_COLORS[count])
 
+
 def render_row(game: Game, row: int, show_mines: bool) -> str:
     """Returns one row of the board, starting with the row's #."""
     cells = "".join(f" {cell_symbol(game, (row, col), show_mines)} " for col in range(COLS))
     return f"{row + 1:>2} |{cells}|"
 
+
 def render_board(game: Game, show_mines: bool = False) -> str:
     """Returns the full board with column #s and border.
-    
-    show_mines = True; when game is over to show all mines."""
+
+    show_mines is True when the game is over, showing all mines."""
     column_numbers = "    " + "".join(f"{col + 1:^3}" for col in range(COLS))
     top_border     = "   ┌" + "───" * COLS + "┐"
     bottom_border  = "   └" + "───" * COLS + "┘"
     rows = [render_row(game, row, show_mines) for row in range(ROWS)]
     return "\n".join([column_numbers, top_border, *rows, bottom_border])
 
-def render_screen(game: Game, message:str, show_mines: bool = False) -> str:
+
+def render_screen(game: Game, message: str, show_mines: bool = False) -> str:
     """Returns the whole screen with title, board, help text, and message.
-    
+
     Starts with ANSI code to clear screen and reset cursor.
     """
     title = paint("  T E R M I N A L   M I N E S W E E P E R", BOLD)
     help_text = paint("  r row col = reveal    f row col = flag / unflag", DIM)
     return "\n".join([
         CLEAR_SCREEN + title,
-        "", 
-        render_board(game, show_mines), 
-        "", 
-        help_text, 
-        "", 
+        "",
+        render_board(game, show_mines),
+        "",
+        help_text,
+        "",
         "  " + message
     ])
 
 # 5. Game Loop
 
 def play() -> None:
-    """TEMPORARY."""
+    """Runs game from start to finish."""
     game = new_game()
     message = f"{MINE_COUNT} mines are hidden on the board!"
 
@@ -295,6 +298,7 @@ def play() -> None:
 
 
 def main() -> None:
+    """Runs game exiting with Ctrl+C or Ctrl+D"""
     try:
         play()
     except (KeyboardInterrupt, EOFError):
