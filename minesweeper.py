@@ -80,10 +80,17 @@ def count_adjacent_mines(cell: Cell, mines: frozenset[Cell]) -> int:
     return sum(1 for n in neighbors(cell) if n in mines)
 
 
+def place_mines(safe_cell: Cell) -> frozenset[Cell]:
+    """Returns random mines, never on safe_cell (first cell revealed) or its neighbors."""
+    mineless_cells = frozenset(neighbors(safe_cell)) | frozenset({safe_cell})
+    mine_options = frozenset(all_cells()) - mineless_cells
+    mines = frozenset(random.sample(sorted(mine_options), MINE_COUNT))
+    return mines
+
+
 def new_game() -> Game:
-    """Creates a new game with mines randomly assigned."""
-    mines = random.sample(all_cells(), MINE_COUNT)
-    return Game(mines=frozenset(mines))
+    """Creates a new game. Mines are placed on the first reveal."""
+    return Game(mines=frozenset())
 
 
 def flood_fill(start: Cell, mines: frozenset[Cell], blocked: frozenset[Cell]) -> frozenset[Cell]:
@@ -119,7 +126,12 @@ def flood_fill(start: Cell, mines: frozenset[Cell], blocked: frozenset[Cell]) ->
 
 
 def reveal(game: Game, cell: Cell) -> Game:
-    """Reveals a cell. If it is a mine, game over."""
+    """Reveals a cell.
+    If it is the first reveal, places mines first.
+    If it is a mine, game over."""
+    if game.mines == frozenset():
+        game = game._replace(mines=place_mines(cell))
+
     if cell in game.mines:
         return game._replace(exploded=cell)
 
