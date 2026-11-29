@@ -10,6 +10,7 @@ from minesweeper import (
     is_on_board,
     count_adjacent_mines,
     new_game,
+    place_mines,
     toggle_flag,
     apply_move,
     reveal,
@@ -46,10 +47,23 @@ def test_adjacent_mine_count():
 
 def test_new_game():
     game = new_game()
-    assert len(game.mines) == MINE_COUNT
-    assert all(is_on_board(mine) for mine in game.mines)
+    assert len(game.mines) == 0
     assert game.revealed == frozenset()
     assert game.flagged == frozenset()
+
+
+def test_place_mines():
+    mines = place_mines((4, 4))
+    safe_cells = frozenset(neighbors((4, 4))) | frozenset({(4, 4)})
+    assert len(mines) == MINE_COUNT
+    assert all(mine not in safe_cells for mine in mines)
+
+
+def test_first_reveal():
+    mines_placed_game = reveal(new_game(), (6, 5))
+    assert len(mines_placed_game.mines) == MINE_COUNT
+    assert mines_placed_game.exploded is None
+    assert (6, 5) in mines_placed_game.revealed
 
 
 def test_toggle_flag():
