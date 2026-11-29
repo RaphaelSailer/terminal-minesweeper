@@ -5,10 +5,10 @@ Chunked List of Milestones to do
 3. Compute the cells neighbors that are mines ✅
 4. Create the screen with mine count, flags, and colors ✅
 5. Randomize mines and create tests ✅
-6. Read a move and reveal a cell
-7. Win and Loss
-8. Flood Fill
-END OF MVP
+6. Read a move and reveal a cell ✅
+7. Win and Loss ✅
+8. Flood Fill ✅ im done :D
+END OF MVP 
 """
 
 import random
@@ -87,7 +87,35 @@ def new_game() -> Game:
 
 
 def flood_fill(start: Cell, mines: frozenset[Cell], blocked: frozenset[Cell]) -> frozenset[Cell]:
-    return frozenset({start}) # Todo for step 8
+    """
+    Returns ever cell that opens when player reveals `start`
+    
+    Cells > 0 mine neighbors only reveal themselves
+    
+    Cells with 0 mine neighbors also open all their neighbors,
+    and any of those that are 0 keep spreading recursively
+    
+    Cells that are flagged (in `blocked) are never opened 
+    """
+    
+    def visit_cells(opened: frozenset[Cell], cell:Cell) -> frozenset[Cell]:
+        # Ignores cells that have already been opened or are flagged
+        if cell in opened or cell in blocked:
+            return opened
+        
+        # Every neighbor cell except flagged ones are revealed
+        opened = opened | {cell}
+
+        # Opens, but does not recurse, cells with adjacent mines
+        if count_adjacent_mines(cell, mines) > 0:
+            return opened
+
+        # Cell has 0 mine neighbors, now visits each neighbor
+        # reduce function applies visit_cells recursively
+        return reduce(visit_cells, neighbors(cell), opened)
+
+    # Starts the function with `start` (the revealed cell),  and an empty `opened` frozenset
+    return visit_cells(frozenset(), start)
 
 
 def reveal(game: Game, cell: Cell) -> Game:
@@ -111,12 +139,15 @@ def apply_move(game: Game, move: Move) -> Game:
     return reveal(game, move.cell)
 
 
-def is_lost() -> bool:
-    pass
+def is_lost(game: Game) -> bool:
+    """Checks if a mine has been revealed"""
+    return game.exploded is not None
 
 
-def is_won() -> bool:
-    pass
+def is_won(game: Game) -> bool:
+    """Checks if all safe cells have been revealed"""
+    total_safe_cells = ROWS * COLS - MINE_COUNT
+    return not is_lost(game) and len(game.revealed) == total_safe_cells
 
 
 # 3. Player Input
@@ -127,7 +158,7 @@ ACTIONS = {"r": "reveal", "reveal": "reveal", "f": "flag", "flag": "flag"}
 
 def parse_move(text: str) -> Move | str:
     """Turns the input text 'r 4 6' into a Move, or returns an error"""
-    parts = text.split()
+    parts = text.lower().split()
 
     if len(parts) != 3:
         return "Type a mode, a row and a column, for example: r 3 4"
@@ -243,20 +274,31 @@ def render_screen(game: Game, message:str, show_mines: bool = False) -> str:
 def play() -> None:
     """TEMPORARY."""
     game = new_game()
-    message = "TESTING BOARD"
+    message = f"{MINE_COUNT} mines are hidden on the board!"
 
-    while True:
-        print(render_screen(game, message, show_mines=True))
-        move = read_move(game, input("> "))
+    while not (is_lost(game) or is_won(game)):
+        print(render_screen(game, message))
+        move = read_move(game, input("\n  Your move: "))
         if isinstance(move, str):
             message = paint(move, YELLOW)
         else:
             game = apply_move(game, move)
             message = ""
 
+    final_message = (
+        paint("You cleared the board, and avoided all the mines! Great Job!", BOLD, GREEN)
+        if is_won(game)
+        else paint("KABOOM! You hit a mine! Game over!", BOLD, RED)
+    )
+
+    print(render_screen(game, final_message, show_mines=True), end="\n\n")
+
 
 def main() -> None:
-    play()
+    try:
+        play()
+    except (KeyboardInterrupt, EOFError):
+        print("\n\n  BYE!\n")
 
 
 
