@@ -20,6 +20,7 @@ The game runs in a loop: it prints the board, reads your move, checks that the m
  - Shows how many of the 8 surrounding cells are mines for every revealed cell
  - Opens the surrounding area when you reveal a cell with 0 adjacent mines (flood fill)
  - Ends the game when you reveal a mine (loss) or every safe cell (win)
+ - Gives option to play again without re-executing the file
 
 
 
@@ -131,11 +132,11 @@ Completed:
 - [x] Open empty areas with flood fill
 - [x] Write tests for the game logic
 - [x] First reveal is never a mine
+- [x] Play-again prompt
 
 Coming next:
 
 - [ ] Difficulty levels (board size and mine count)
-- [ ] Play-again prompt
 - [ ] Mines-left counter
 
 ## Author
