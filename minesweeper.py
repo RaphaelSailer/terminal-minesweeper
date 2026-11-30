@@ -271,6 +271,29 @@ def render_screen(game: Game, message: str, show_mines: bool = False) -> str:
         "  " + message
     ])
 
+
+def play_again() -> bool:
+    """Queries whether to start a new game."""
+    RESPONSES = {"y": True, "yes": True, "n": False, "no": False}
+    message = "".join([
+        paint("Would you like to play again?\n\n", BLUE, BOLD),
+        paint("Yes", GREEN, BOLD),
+        paint(" or ", BLUE, BOLD),
+        paint("No", RED, BOLD),
+        "\n\n"
+    ])
+
+    while True:
+        selection = input(message)
+        selection = selection.strip().lower()
+        if selection not in RESPONSES:
+            print("\n\n" + paint("Respond with 'yes' or 'no'!", BOLD, WHITE_ON_RED) + "\n")
+        else:
+            break
+
+    return RESPONSES[selection]
+
+
 # 5. Game Loop
 
 def play() -> None:
@@ -299,9 +322,13 @@ def play() -> None:
 def main() -> None:
     """Runs game exiting with Ctrl+C or Ctrl+D"""
     try:
-        play()
+        while True:
+            play()
+            if not play_again():
+                break
     except (KeyboardInterrupt, EOFError):
-        print("\n\n  BYE!\n")
+        pass
+    print("\n\n  BYE!\n")
 
 
 
