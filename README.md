@@ -3,7 +3,7 @@
 A Minesweeper game you play in the terminal, written in Python.
 Built for my CS 193 final project.
 ## Demo
-[Video Walkthrough]([link](https://youtu.be/UCuCeCeye_I))
+[Video Walkthrough](https://youtu.be/UCuCeCeye_I)
 
 ## The Problem
 
